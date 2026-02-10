@@ -5,6 +5,7 @@ project(GM6020_CPP VERSION 1.0.0 LANGUAGES CXX)
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
+set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
 # Build Type
 if(NOT CMAKE_BUILD_TYPE)
@@ -18,6 +19,7 @@ include_directories(
     "${INCLUDE_DIR}/can"
     "${INCLUDE_DIR}/core"
     "${INCLUDE_DIR}/motor"
+    "${INCLUDE_DIR}/input"
 )
 
 # Enable testing
@@ -47,12 +49,25 @@ add_library(motor_library STATIC
     src/motor/motor_manager.cpp
 )
 
+# Input library
+add_library(input_library STATIC
+    src/input/mouse_input.cpp
+)
+
 # Find pthread
 find_package(Threads REQUIRED)
 
 # Main executable
 add_executable(gm6020_control
     main.cpp
+)
+
+# Mouse demo executable
+add_executable(mouse_demo
+    mouse_demo.cpp
+)
+target_link_libraries(mouse_demo PRIVATE
+    input_library
 )
 target_link_libraries(gm6020_control PRIVATE
     motor_library
