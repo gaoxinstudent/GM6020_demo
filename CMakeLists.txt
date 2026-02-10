@@ -1,0 +1,90 @@
+cmake_minimum_required(VERSION 3.10)
+project(GM6020_CPP VERSION 1.0.0 LANGUAGES CXX)
+
+# C++ Standard
+set(CMAKE_CXX_STANDARD 17)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+set(CMAKE_CXX_EXTENSIONS OFF)
+
+# Build Type
+if(NOT CMAKE_BUILD_TYPE)
+    set(CMAKE_BUILD_TYPE Release)
+endif()
+
+# Include directories
+set(INCLUDE_DIR "${CMAKE_CURRENT_SOURCE_DIR}/include")
+include_directories(
+    "${INCLUDE_DIR}"
+    "${INCLUDE_DIR}/can"
+    "${INCLUDE_DIR}/core"
+    "${INCLUDE_DIR}/motor"
+)
+
+# Enable testing
+enable_testing()
+
+# Fetch GoogleTest
+include(FetchContent)
+FetchContent_Declare(
+    googletest
+    GIT_REPOSITORY https://github.com/google/googletest.git
+    GIT_TAG v1.14.0
+)
+FetchContent_MakeAvailable(googletest)
+
+# CAN library
+add_library(can_library STATIC
+    src/can/can_factory.cpp
+)
+
+# Core library
+add_library(core_library STATIC
+    src/core/pid_controller.cpp
+)
+
+# Motor library
+add_library(motor_library STATIC
+    src/motor/motor_manager.cpp
+)
+
+# Find pthread
+find_package(Threads REQUIRED)
+
+# Main executable
+add_executable(gm6020_control
+    main.cpp
+)
+target_link_libraries(gm6020_control PRIVATE
+    motor_library
+    can_library
+    core_library
+    Threads::Threads
+)
+
+# Tests
+add_executable(test_pid tests/test_pid.cpp)
+target_link_libraries(test_pid PRIVATE
+    core_library
+    can_library
+    GTest::gtest_main
+)
+
+add_executable(test_motor_manager tests/test_motor_manager.cpp)
+target_link_libraries(test_motor_manager PRIVATE
+    motor_library
+    can_library
+    core_library
+    GTest::gtest_main
+)
+
+include(GoogleTest)
+gtest_discover_tests(test_pid)
+gtest_discover_tests(test_motor_manager)
+
+# Print configuration
+message(STATUS "")
+message(STATUS "GM6020 C++ Configuration:")
+message(STATUS "  Build type: ${CMAKE_BUILD_TYPE}")
+message(STATUS "  C++ standard: ${CMAKE_CXX_STANDARD}")
+message(STATUS "  Include dir: ${INCLUDE_DIR}")
+message(STATUS "")
