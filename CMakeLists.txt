@@ -14,12 +14,22 @@ endif()
 
 # Include directories
 set(INCLUDE_DIR "${CMAKE_CURRENT_SOURCE_DIR}/include")
+set(CycloneDDS_ROOT "/usr/local/cyclonedds")
+set(CycloneDDS-CXX_ROOT "/usr/local/cyclonedds-cxx")
 include_directories(
     "${INCLUDE_DIR}"
     "${INCLUDE_DIR}/can"
     "${INCLUDE_DIR}/core"
     "${INCLUDE_DIR}/motor"
     "${INCLUDE_DIR}/input"
+    "${CycloneDDS_ROOT}/include"
+    "${CycloneDDS-CXX_ROOT}/include/ddscxx"
+)
+
+# Link directories for CycloneDDS
+link_directories(
+    "${CycloneDDS_ROOT}/lib"
+    "${CycloneDDS-CXX_ROOT}/lib"
 )
 
 # Enable testing
@@ -59,6 +69,20 @@ add_library(input_library STATIC
     src/input/mouse_motor_control.cpp
 )
 
+# DDS library (CycloneDDS-CXX implementation)
+add_library(dds_library STATIC
+    src/dds/dds_base.cpp
+    src/dds/input_node.cpp
+    src/dds/control_node.cpp
+    src/dds/execution_node.cpp
+    include/dds/idl/gm6020_types.cpp
+)
+target_include_directories(dds_library PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/include")
+target_link_libraries(dds_library PRIVATE
+    ddscxx
+    ddsc
+)
+
 # Find pthread
 find_package(Threads REQUIRED)
 
@@ -84,6 +108,21 @@ target_link_libraries(mouse_motor_demo PRIVATE
     motor_library
     can_library
     core_library
+    Threads::Threads
+)
+
+# DDS main executable
+add_executable(dds_main
+    src/dds_main.cpp
+)
+target_link_libraries(dds_main PRIVATE
+    dds_library
+    input_library
+    motor_library
+    can_library
+    core_library
+    ddscxx
+    ddsc
     Threads::Threads
 )
 

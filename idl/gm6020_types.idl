@@ -1,0 +1,53 @@
+/**
+ * @file gm6020_types.idl
+ * @brief GM6020 DDS 数据类型定义
+ *
+ * @date 2024
+ */
+
+module gm6020 {
+    module dds {
+
+        // 鼠标事件类型常量
+        const octet MOUSE_EVENT_MOTION = 0;
+        const octet MOUSE_EVENT_WHEEL = 1;
+        const octet MOUSE_EVENT_BUTTON_PRESS = 2;
+        const octet MOUSE_EVENT_BUTTON_RELEASE = 3;
+
+        const octet MOUSE_BUTTON_LEFT = 1;
+        const octet MOUSE_BUTTON_RIGHT = 2;
+        const octet MOUSE_BUTTON_MIDDLE = 4;
+
+        // 鼠标事件（用于 DDS 传输）
+        struct MouseEventDDS {
+            unsigned long long timestamp;  // 时间戳（微秒）
+            octet type;                   // 事件类型
+            long dx;                      // X 方向移动
+            long dy;                      // Y 方向移动
+            long wheel;                   // 滚轮值
+            octet button;                 // 按键
+        };
+
+        // 电机控制命令
+        struct MotorControlCmd {
+            unsigned long long timestamp;  // 时间戳（微秒）
+            octet motor_id;               // 电机 ID
+            long target_position;          // 目标位置（0.01度单位）
+            float kp;                      // PID Kp
+            float ki;                      // PID Ki
+            float kd;                      // PID Kd
+            boolean position_mode;         // 是否使用位置模式
+        };
+
+        // 电机状态反馈
+        struct MotorStateDDS {
+            unsigned long long timestamp;  // 时间戳（微秒）
+            octet motor_id;               // 电机 ID
+            long position;                // 当前位置（0.01度单位）
+            short speed;                  // 转速（RPM）
+            short current;                // 电流值
+            octet temperature;            // 温度
+        };
+
+    };
+};

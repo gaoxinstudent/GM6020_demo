@@ -18,6 +18,12 @@
 
 namespace gm6020 {
 
+// DDS 兼容的事件类型常量
+constexpr uint8_t DDS_MOUSE_EVENT_MOTION = 0;
+constexpr uint8_t DDS_MOUSE_EVENT_WHEEL = 1;
+constexpr uint8_t DDS_MOUSE_EVENT_BUTTON_PRESS = 2;
+constexpr uint8_t DDS_MOUSE_EVENT_BUTTON_RELEASE = 3;
+
 MouseInput::MouseInput(const std::string& device)
     : fd_(-1)
     , device_(device)
@@ -172,26 +178,27 @@ bool MouseInput::readEvent(MouseEvent& event) {
     event.dy = 0;
     event.wheel = 0;
     event.button = MouseButton::LEFT;
+    event.type = static_cast<MouseEventType>(DDS_MOUSE_EVENT_MOTION);  // 默认
 
     switch (ev.type) {
         case EV_REL:
             if (ev.code == REL_X) {
-                event.type = MouseEventType::MOTION;
+                event.type = static_cast<MouseEventType>(DDS_MOUSE_EVENT_MOTION);
                 event.dx = ev.value;
             } else if (ev.code == REL_Y) {
-                event.type = MouseEventType::MOTION;
+                event.type = static_cast<MouseEventType>(DDS_MOUSE_EVENT_MOTION);
                 event.dy = ev.value;
             } else if (ev.code == REL_WHEEL) {
-                event.type = MouseEventType::WHEEL;
+                event.type = static_cast<MouseEventType>(DDS_MOUSE_EVENT_WHEEL);
                 event.wheel = ev.value;
             }
             break;
 
         case EV_KEY:
             if (ev.value == 1) {
-                event.type = MouseEventType::BUTTON_PRESS;
+                event.type = static_cast<MouseEventType>(DDS_MOUSE_EVENT_BUTTON_PRESS);
             } else if (ev.value == 0) {
-                event.type = MouseEventType::BUTTON_RELEASE;
+                event.type = static_cast<MouseEventType>(DDS_MOUSE_EVENT_BUTTON_RELEASE);
             }
             if (ev.code >= 272 && ev.code <= 276) {
                 event.button = static_cast<MouseButton>(ev.code);
@@ -202,8 +209,8 @@ bool MouseInput::readEvent(MouseEvent& event) {
             return false;  // 忽略其他事件
     }
 
-    // 调用回调
-    if (callback_ && event.type != MouseEventType::MOTION) {
+    // 调用回调（仅非运动事件）
+    if (callback_ && event.type != static_cast<MouseEventType>(DDS_MOUSE_EVENT_MOTION)) {
         callback_(event);
     }
 

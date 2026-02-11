@@ -137,7 +137,8 @@ void MotorManager::setZeroOffset(uint8_t motor_id) {
     std::lock_guard<std::mutex> lock(mutex_);
     auto it = states_.find(motor_id);
     if (it != states_.end()) {
-        it->second.offset_angle = it->second.raw_angle;
+        it->second.zero_offset = it->second.raw_angle;
+        it->second.offset_angle = 0;
     }
 }
 
@@ -207,6 +208,8 @@ void MotorManager::receiveLoop() {
         it->second.speed_rpm = state.speed_rpm;
         it->second.current = state.current;
         it->second.temperature = state.temperature;
+        // 计算偏移角度
+        it->second.offset_angle = static_cast<int32_t>(state.raw_angle) - it->second.zero_offset;
 
         // 位置闭环控制
         if (position_control_enabled_) {

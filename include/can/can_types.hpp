@@ -65,7 +65,8 @@ struct MotorState {
 
     // 扩展数据
     int32_t total_angle{0};     // 多圈累计角度
-    uint16_t offset_angle{0};   // 零点偏移
+    int32_t offset_angle{0};    // 零点偏移后的角度
+    int32_t zero_offset{0};     // 零点偏移量
 
     MotorState() = default;
     explicit MotorState(uint8_t motor_id) : id(motor_id) {}
