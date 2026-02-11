@@ -126,6 +126,40 @@ target_link_libraries(dds_main PRIVATE
     Threads::Threads
 )
 
+# ========== 独立节点可执行文件 ==========
+
+# InputNode - 独立运行
+add_executable(input_node src/dds/input_node_main.cpp)
+target_link_libraries(input_node PRIVATE
+    dds_library
+    input_library
+    ddscxx
+    ddsc
+    Threads::Threads
+)
+
+# ControlNode - 独立运行
+add_executable(control_node src/dds/control_node_main.cpp)
+target_link_libraries(control_node PRIVATE
+    dds_library
+    core_library
+    ddscxx
+    ddsc
+    Threads::Threads
+)
+
+# ExecutionNode - 独立运行
+add_executable(execution_node src/dds/execution_node_main.cpp)
+target_link_libraries(execution_node PRIVATE
+    dds_library
+    motor_library
+    can_library
+    core_library
+    ddscxx
+    ddsc
+    Threads::Threads
+)
+
 target_link_libraries(gm6020_control PRIVATE
     motor_library
     can_library
