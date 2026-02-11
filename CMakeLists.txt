@@ -52,6 +52,7 @@ add_library(motor_library STATIC
 # Input library
 add_library(input_library STATIC
     src/input/mouse_input.cpp
+    src/input/mouse_motor_control.cpp
 )
 
 # Find pthread
@@ -68,6 +69,18 @@ add_executable(mouse_demo
 )
 target_link_libraries(mouse_demo PRIVATE
     input_library
+)
+
+# Mouse motor demo executable
+add_executable(mouse_motor_demo
+    mouse_motor_demo.cpp
+)
+target_link_libraries(mouse_motor_demo PRIVATE
+    input_library
+    motor_library
+    can_library
+    core_library
+    Threads::Threads
 )
 target_link_libraries(gm6020_control PRIVATE
     motor_library

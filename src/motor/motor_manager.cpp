@@ -71,8 +71,8 @@ bool MotorManager::sendCurrent(uint8_t motor_id, int16_t current) {
     current = std::clamp<int16_t>(current, -MAX_CURRENT, MAX_CURRENT);
 
     // 构建报文
-    CanMessage msg(8);
     uint32_t control_id = getControlId(motor_id);
+    CanMessage msg(control_id, 8);
 
     // 计算数据位置: ID 1/5 -> 0, ID 2/6 -> 2, ID 3/7 -> 4, ID 4 -> 6
     size_t data_index = ((motor_id - 1) % 4) * 2;
@@ -90,9 +90,7 @@ bool MotorManager::sendCurrentBatch(const std::unordered_map<uint8_t, int16_t>& 
 
     // 按控制 ID 分组发送
     // 0x1FE: ID 1-4, 0x2FE: ID 5-7
-    CanMessage msg_low(8), msg_high(8);
-    msg_low.id = 0x1FE;
-    msg_high.id = 0x2FE;
+    CanMessage msg_low(0x1FE, 8), msg_high(0x2FE, 8);
 
     for (const auto& [id, current_val] : currents) {
         size_t data_index = ((id - 1) % 4) * 2;
